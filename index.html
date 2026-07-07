@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>분수 놀이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#FDF6FF; --bg2:#E8F4FF;
+    --ink:#2D2A45; --ink-soft:#6B6786;
+    --coral:#FF6B6B; --coral-d:#E8484C;
+    --grape:#845EF7; --grape-d:#6B45E0;
+    --sky:#4DABF7;   --sky-d:#2E90E8;
+    --peach:#FF9F45; --peach-d:#F07F1E;
+    --lime:#51CF66;  --lime-d:#37B24D;
+    --sun:#FFD43B;
+    --mint:#15AABF; --mint-d:#0C8599;
+    --rose:#E64980; --rose-d:#C2255C;
+    --empty:#ECE7F5; --empty-line:#D6CFEA;
+    --card:#FFFFFF;
+    --shadow:0 10px 0 rgba(45,42,69,.10), 0 16px 30px rgba(45,42,69,.12);
+    --shadow-sm:0 6px 0 rgba(45,42,69,.10);
+    --display:'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --body:'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:var(--body); color:var(--ink);
+    background:linear-gradient(150deg,var(--bg1),var(--bg2));
+    min-height:100%;
+    display:flex; justify-content:center;
+    padding:14px;
+  }
+  .app{
+    width:100%; max-width:620px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border-radius:22px; padding:10px 14px;
+    box-shadow:var(--shadow-sm);
+  }
+  .brand{font-family:var(--display); font-size:22px; letter-spacing:.5px;
+    display:flex; align-items:center; gap:8px; flex:1;}
+  .brand .dot{width:14px;height:14px;border-radius:50%;
+    background:conic-gradient(var(--coral) 0 25%, var(--sun) 0 50%, var(--lime) 0 75%, var(--sky) 0);}
+  .stars-count{
+    display:flex; align-items:center; gap:6px;
+    background:linear-gradient(var(--sun),#F7C600);
+    color:#5A4500; font-family:var(--display);
+    padding:7px 14px; border-radius:999px; font-size:18px;
+    box-shadow:0 4px 0 #D9AA00;
+  }
+  .iconbtn{
+    border:none; cursor:pointer; font-size:18px;
+    width:42px;height:42px;border-radius:14px;
+    background:var(--empty); color:var(--ink);
+    box-shadow:0 4px 0 var(--empty-line); transition:transform .08s;
+  }
+  .iconbtn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--empty-line);}
+
+  /* ---------- screens ---------- */
+  .screen{display:none; animation:pop .35s ease both;}
+  .screen.on{display:block;}
+  @keyframes pop{from{opacity:0; transform:translateY(14px) scale(.98);} to{opacity:1; transform:none;}}
+
+  .panel{background:var(--card); border-radius:28px; padding:22px; box-shadow:var(--shadow);}
+
+  /* ---------- menu / playground ---------- */
+  .playground{
+    border-radius:28px; overflow:hidden; box-shadow:var(--shadow);
+    background:linear-gradient(#F6D49A,#EFC472);
+  }
+  .scene{display:block; width:100%; height:auto; margin-bottom:-2px;}
+  .hero{text-align:center; padding:14px 16px 6px;}
+  .hero h1{font-family:var(--display); font-size:30px; margin:0 0 4px; color:#5A4012;
+    text-shadow:0 2px 0 rgba(255,255,255,.45);}
+  .hero p{margin:0; color:#7A5A24; font-size:14px;}
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 16px 20px;}
+  @media(max-width:430px){.cards{grid-template-columns:1fr 1fr; gap:11px; padding:12px;}}
+  .gcard{
+    border:none; cursor:pointer;
+    border-radius:22px; padding:16px 12px 14px; color:#fff;
+    font-family:var(--body); display:flex; flex-direction:column; align-items:center; gap:8px;
+    box-shadow:0 7px 0 rgba(0,0,0,.14), 0 10px 18px rgba(45,42,69,.18);
+    transition:transform .1s, box-shadow .1s; position:relative;
+  }
+  .gcard:active{transform:translateY(5px); box-shadow:0 2px 0 rgba(0,0,0,.14);}
+  .appicon{display:flex; align-items:center; justify-content:center;
+    width:86px; height:64px; border-radius:18px; background:rgba(255,255,255,.18);}
+  .gtext{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .gtext b{font-family:var(--display); font-size:20px; font-weight:400;}
+  .gtext i{font-style:normal; font-size:12.5px; opacity:.95;}
+  .gcard.fill{background:linear-gradient(140deg,var(--coral),var(--coral-d));}
+  .gcard.cmp {background:linear-gradient(140deg,var(--grape),var(--grape-d));}
+  .gcard.line{background:linear-gradient(140deg,var(--sky),var(--sky-d));}
+  .gcard.near{background:linear-gradient(140deg,var(--peach),var(--peach-d));}
+  .gcard.swing{background:linear-gradient(140deg,var(--mint),var(--mint-d));}
+  .gcard.bar{background:linear-gradient(140deg,var(--rose),var(--rose-d));}
+
+  /* ---------- game header ---------- */
+  .ghead{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .ghead .title{font-family:var(--display); font-size:18px; flex:1;}
+  .progress{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; max-width:150px; align-items:center;}
+  .progress.counter{flex-wrap:nowrap; gap:6px;}
+  .progress .cnum{font-family:var(--display); font-size:20px; color:var(--ink);}
+  .progress .ctot{font-family:var(--display); font-size:14px; color:var(--ink-soft);}
+  .progress .cbar{width:54px; height:9px; border-radius:5px; background:var(--empty); overflow:hidden;}
+  .progress .cbar > i{display:block; height:100%; background:var(--lime); border-radius:5px; transition:width .3s;}
+  .pip{width:11px;height:11px;border-radius:50%;background:var(--empty);}
+  .pip.done{background:var(--lime);}
+  .pip.now{background:var(--sun); transform:scale(1.18);}
+
+  .question{font-size:17px; color:var(--ink-soft); text-align:center; margin:2px 0 14px;}
+  .question b{color:var(--ink);}
+
+  /* big fraction text */
+  .frac{display:inline-flex; flex-direction:column; align-items:center;
+    font-family:var(--display); line-height:1; vertical-align:middle;}
+  .frac .n{font-size:1em;}
+  .frac .bar{width:100%; height:4px; background:currentColor; border-radius:2px; margin:3px 0;}
+  .frac .d{font-size:1em;}
+  .frac.big{font-size:46px;}
+  .frac.mid{font-size:30px;}
+  .frac.sm{font-size:18px;}
+
+  /* shapes */
+  .shape-wrap{display:flex; justify-content:center; align-items:center; gap:18px; flex-wrap:wrap; margin:6px 0 18px;}
+  .seg{cursor:pointer; transition:transform .1s, filter .15s;}
+  .seg:active{transform:scale(.96);}
+  .barbox{width:100%; max-width:420px;}
+
+  /* compare layout */
+  .vs{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin-bottom:8px;}
+  .choice{border:3px solid var(--empty); background:#fff; border-radius:22px;
+    padding:20px 8px; cursor:pointer; color:var(--grape-d);
+    box-shadow:var(--shadow-sm); transition:transform .1s, border-color .15s;}
+  .choice:active{transform:translateY(3px);}
+  .choice.good{border-color:var(--lime); background:#EBFBEE;}
+  .choice.bad{border-color:var(--coral); background:#FFF0F0; opacity:.85;}
+  .vs .versus{font-family:var(--display); font-size:24px; color:var(--ink-soft);}
+  .revealbar{height:26px;border-radius:13px;background:var(--empty);overflow:hidden;margin-top:10px;}
+  .revealbar > i{display:block;height:100%;border-radius:13px;width:0;transition:width .7s cubic-bezier(.2,.9,.3,1);}
+
+  /* benchmark buttons */
+  .bench{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  .bbtn{border:3px solid var(--empty); background:#fff; border-radius:20px; padding:16px 6px;
+    cursor:pointer; font-family:var(--display); font-size:26px; color:var(--peach-d);
+    box-shadow:var(--shadow-sm); transition:transform .1s, border-color .15s;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .bbtn:active{transform:translateY(3px);}
+  .bbtn small{display:block; font-family:var(--body); font-size:13.5px; color:var(--ink-soft); margin-top:5px; line-height:1.25;}
+  .bbtn.good{border-color:var(--lime); background:#EBFBEE;}
+  .bbtn.bad{border-color:var(--coral); background:#FFF0F0;}
+
+  /* number line */
+  .linebox{width:100%; touch-action:none; cursor:pointer;}
+
+  /* order on the bar */
+  .orderlbl{display:flex;justify-content:space-between;max-width:440px;margin:0 auto 4px;
+    color:var(--ink-soft);font-size:13px;font-family:var(--display);}
+  .rail{max-width:440px;height:12px;margin:0 auto;border-radius:6px;position:relative;
+    background:linear-gradient(var(--rose),var(--rose-d));box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .rail::before,.rail::after{content:"";position:absolute;top:-3px;width:8px;height:54px;
+    border-radius:4px;background:var(--rose-d);}
+  .rail::before{left:-3px;} .rail::after{right:-3px;}
+  .slots{display:flex;justify-content:center;gap:10px;max-width:470px;margin:0 auto 14px;flex-wrap:wrap;}
+  .slot{width:74px;min-height:80px;display:flex;align-items:center;justify-content:center;}
+  .slot.empty{border:2px dashed var(--empty-line);border-radius:16px;color:var(--empty-line);}
+  .slotnum{font-family:var(--display);font-size:22px;}
+  .fcard{border:none;cursor:pointer;background:#fff;border-radius:16px;padding:12px 8px;min-width:62px;
+    color:var(--rose-d);box-shadow:var(--shadow-sm);position:relative;transition:transform .1s;}
+  .fcard:active{transform:translateY(2px);}
+  .fcard.hung{margin-top:12px;}
+  .fcard.hung::before{content:"";position:absolute;top:-13px;left:50%;width:3px;height:13px;
+    background:var(--rose-d);transform:translateX(-50%);border-radius:2px;}
+  .fcard.good{outline:3px solid var(--lime);outline-offset:1px;}
+  .fcard.bad{outline:3px solid var(--coral);outline-offset:1px;}
+  .pool{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:58px;margin-bottom:6px;}
+  .revtitle{text-align:center;font-family:var(--display);color:var(--ink-soft);margin:10px 0 6px;}
+  .revcards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .revcell{display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;color:var(--rose-d);}
+  .revbar{width:100%;height:12px;border-radius:6px;background:var(--empty);overflow:hidden;}
+  .revbar > i{display:block;height:100%;background:var(--rose);border-radius:6px;}
+
+  /* actions */
+  .actions{display:flex; gap:10px; margin-top:6px;}
+  .btn{flex:1; border:none; cursor:pointer; font-family:var(--display); font-size:19px;
+    padding:15px; border-radius:18px; color:#fff; transition:transform .08s;}
+  .btn:active{transform:translateY(3px);}
+  .btn.primary{background:linear-gradient(var(--lime),var(--lime-d)); box-shadow:0 5px 0 #2F9E44;}
+  .btn.ghost{background:var(--empty); color:var(--ink); box-shadow:0 5px 0 var(--empty-line);}
+  .btn.coral{background:linear-gradient(var(--coral),var(--coral-d)); box-shadow:0 5px 0 #C93B3F;}
+  .btn:disabled{opacity:.5; cursor:default; transform:none;}
+
+  /* feedback toast */
+  .feedback{min-height:30px; text-align:center; font-family:var(--display);
+    font-size:20px; margin:4px 0 2px; transition:color .2s;}
+  .feedback.good{color:var(--lime-d);}
+  .feedback.bad{color:var(--coral-d);}
+
+  /* result screen */
+  .result{text-align:center;}
+  .result h2{font-family:var(--display); font-size:30px; margin:6px 0;}
+  .bigstars{font-size:30px; letter-spacing:4px; margin:10px 0 4px;}
+  .result .got{font-family:var(--display); font-size:22px; color:var(--sun); text-shadow:0 1px 0 #D9AA00;}
+  .result p{color:var(--ink-soft);}
+
+  /* star burst */
+  .burst{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
+  .spark{position:absolute; font-size:26px; will-change:transform,opacity; animation:fly 900ms ease-out forwards;}
+  @keyframes fly{0%{opacity:1; transform:translate(0,0) scale(.6) rotate(0);}
+    100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--rot));}}
+
+  .hint{font-size:13px; color:var(--ink-soft); text-align:center; margin-top:10px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; transition-duration:.05ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> 분수 놀이터</div>
+    <div class="stars-count">⭐ <span id="starCount">0</span></div>
+    <button class="iconbtn" id="muteBtn" title="소리 켜기/끄기">🔊</button>
+  </div>
+
+  <!-- MENU -->
+  <section class="screen on" id="screen-menu">
+    <div class="playground">
+      <!-- decorative playground scene -->
+      <svg class="scene" viewBox="0 0 620 175" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9AD3FF"/><stop offset="1" stop-color="#D9F0FF"/>
+          </linearGradient>
+        </defs>
+        <rect width="620" height="175" fill="url(#sky)"/>
+        <!-- sun -->
+        <circle cx="552" cy="38" r="30" fill="#FFE48A"/>
+        <circle cx="552" cy="38" r="20" fill="#FFD43B"/>
+        <!-- clouds -->
+        <g fill="#fff">
+          <g><ellipse cx="118" cy="42" rx="28" ry="16"/><ellipse cx="150" cy="40" rx="22" ry="13"/><ellipse cx="88" cy="47" rx="18" ry="11"/></g>
+          <g opacity=".92"><ellipse cx="330" cy="30" rx="22" ry="12"/><ellipse cx="356" cy="32" rx="16" ry="10"/></g>
+        </g>
+        <!-- tree / bush line -->
+        <g>
+          <circle cx="40"  cy="120" r="40" fill="#74B24A"/>
+          <circle cx="120" cy="125" r="34" fill="#8AC75E"/>
+          <circle cx="250" cy="122" r="42" fill="#6FAC44"/>
+          <circle cx="330" cy="126" r="30" fill="#8AC75E"/>
+          <circle cx="440" cy="120" r="40" fill="#74B24A"/>
+          <circle cx="560" cy="124" r="36" fill="#8AC75E"/>
+          <circle cx="610" cy="126" r="34" fill="#6FAC44"/>
+        </g>
+        <!-- sand ground -->
+        <path d="M0 132 Q 310 108 620 132 L620 175 L0 175 Z" fill="#F4D08A"/>
+        <path d="M0 132 Q 310 108 620 132" fill="none" stroke="#E6B96A" stroke-width="3"/>
+      </svg>
+
+      <div class="hero">
+        <h1>어떤 기구로 놀까?</h1>
+        <p>기구를 골라 분수 놀이를 시작해요!</p>
+      </div>
+
+      <div class="cards">
+        <button class="gcard fill" data-game="fill">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <ellipse cx="36" cy="51" rx="25" ry="6" fill="#fff" opacity=".4"/>
+              <rect x="34" y="22" width="4" height="29" fill="#fff"/>
+              <path d="M9 28 A27 27 0 0 1 63 28 Z" fill="#fff"/>
+              <path d="M36 4 L36 28 M18 13 L36 28 M54 13 L36 28 M22 24 L36 28 M50 24 L36 28" stroke="#FF6B6B" stroke-width="2.4" fill="none"/>
+              <circle cx="36" cy="7" r="4" fill="#FFD43B"/>
+            </svg>
+          </span>
+          <span class="gtext"><b>회전무대</b><i>분수만큼 칠하기</i></span>
+        </button>
+
+        <button class="gcard cmp" data-game="compare">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <path d="M36 54 L27 54 L36 34 L45 54 Z" fill="#fff" opacity=".55"/>
+              <g transform="rotate(-13 36 38)">
+                <rect x="6" y="35" width="60" height="7" rx="3.5" fill="#fff"/>
+                <circle cx="11" cy="31" r="5" fill="#FFD43B"/>
+                <circle cx="61" cy="31" r="5" fill="#FFD43B"/>
+              </g>
+            </svg>
+          </span>
+          <span class="gtext"><b>시소</b><i>누가 더 클까</i></span>
+        </button>
+
+        <button class="gcard line" data-game="line">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <rect x="6" y="24" width="60" height="5" rx="2.5" fill="#fff"/>
+              <g stroke="#fff" stroke-width="3" stroke-linecap="round">
+                <line x1="16" y1="24" x2="16" y2="33"/><line x1="28" y1="24" x2="28" y2="33"/>
+                <line x1="40" y1="24" x2="40" y2="33"/><line x1="52" y1="24" x2="52" y2="33"/>
+              </g>
+              <line x1="11" y1="26" x2="7"  y2="52" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="61" y1="26" x2="65" y2="52" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="gtext"><b>구름사다리</b><i>수직선에 놓기</i></span>
+        </button>
+
+        <button class="gcard near" data-game="bench">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <rect x="9" y="14" width="17" height="5" rx="2" fill="#fff"/>
+              <line x1="12" y1="19" x2="10" y2="52" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="23" y1="19" x2="25" y2="52" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="11" y1="30" x2="24" y2="30" stroke="#fff" stroke-width="2.4"/>
+              <line x1="11" y1="40" x2="24" y2="40" stroke="#fff" stroke-width="2.4"/>
+              <path d="M24 17 Q 42 24 58 49" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="gtext"><b>미끄럼틀</b><i>어디에 가까울까</i></span>
+        </button>
+
+        <button class="gcard swing" data-game="equiv">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <rect x="10" y="12" width="52" height="5" rx="2.5" fill="#fff"/>
+              <line x1="14" y1="14" x2="7"  y2="52" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="58" y1="14" x2="65" y2="52" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="28" y1="16" x2="28" y2="38" stroke="#fff" stroke-width="2.5"/>
+              <line x1="40" y1="16" x2="40" y2="38" stroke="#fff" stroke-width="2.5"/>
+              <rect x="25" y="38" width="18" height="5" rx="2" fill="#FFD43B"/>
+            </svg>
+          </span>
+          <span class="gtext"><b>그네</b><i>같은 분수 찾기</i></span>
+        </button>
+
+        <button class="gcard bar" data-game="over">
+          <span class="appicon">
+            <svg viewBox="0 0 72 60" width="62" height="52">
+              <rect x="9" y="13" width="54" height="5" rx="2.5" fill="#fff"/>
+              <line x1="14" y1="16" x2="14" y2="52" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="58" y1="16" x2="58" y2="52" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="30" y1="15" x2="42" y2="15" stroke="#FFD43B" stroke-width="3"/>
+              <line x1="36" y1="15" x2="36" y2="20" stroke="#FFD43B" stroke-width="3"/>
+              <circle cx="36" cy="25" r="5" fill="#FFD43B"/>
+              <line x1="36" y1="30" x2="36" y2="40" stroke="#FFD43B" stroke-width="3"/>
+              <line x1="36" y1="41" x2="31" y2="49" stroke="#FFD43B" stroke-width="3" stroke-linecap="round"/>
+              <line x1="36" y1="41" x2="41" y2="49" stroke="#FFD43B" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="gtext"><b>철봉</b><i>순서대로 매달기</i></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="panel">
+      <div class="ghead">
+        <button class="iconbtn" id="backBtn">↩</button>
+        <div class="title" id="gameTitle">게임</div>
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="question" id="question"></div>
+      <div id="stage"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions" id="actions"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="panel result">
+      <div class="bigstars" id="resStars">⭐⭐⭐⭐⭐</div>
+      <h2 id="resTitle">잘했어요!</h2>
+      <p id="resText"></p>
+      <p class="got">+<span id="resGain">0</span> ⭐</p>
+      <div class="actions">
+        <button class="btn primary" id="againBtn">한 번 더!</button>
+        <button class="btn ghost" id="menuBtn">다른 놀이</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="burst" id="burst"></div>
+
+<script>
+/* ===================== helpers ===================== */
+const $ = (s)=>document.querySelector(s);
+const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const gcd = (a,b)=>b?gcd(b,a%b):a;
+const shuffle = (a)=>{ for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];} return a; };
+// pick `count` distinct fractions (<1) spaced at least minGap apart
+function genOrder(count, cap, minGap){
+  const all=[], seen=new Set();
+  for(let d=2;d<=cap;d++) for(let n=1;n<d;n++){
+    const v=n/d, key=v.toFixed(4);
+    if(!seen.has(key)){ seen.add(key); all.push({n,d,v}); }
+  }
+  for(let attempt=0; attempt<400; attempt++){
+    shuffle(all);
+    const chosen=[];
+    for(const f of all){
+      if(chosen.every(c=>Math.abs(c.v-f.v)>=minGap)){ chosen.push(f); if(chosen.length===count) break; }
+    }
+    if(chosen.length===count) return shuffle(chosen.slice());
+  }
+  return shuffle([{n:1,d:4,v:.25},{n:1,d:2,v:.5},{n:3,d:4,v:.75},{n:5,d:6,v:5/6}].slice(0,count));
+}
+const ROUNDS = 15;
+// difficulty tier from progress: 0 easy, 1 medium, 2 hard
+function tier(){ const f=state.round/(ROUNDS-1); return f<0.34?0:(f<0.7?1:2); }
+
+const state = { stars:0, game:null, round:0, correct:0, answered:false, muted:false };
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('#'+id).classList.add('on');
+}
+function addStars(n){
+  state.stars += n;
+  $('#starCount').textContent = state.stars;
+}
+
+/* ---------- sound (Web Audio, no assets) ---------- */
+let actx=null;
+function beep(freqs, dur=0.12){
+  if(state.muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    let t = actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.start(t); o.stop(t+dur); t+=dur*0.9;
+    });
+  }catch(e){}
+}
+const sGood = ()=>beep([523,659,784,1047],0.11);
+const sWin  = ()=>beep([523,659,784,1047,1319],0.13);
+const sBad  = ()=>beep([300,220],0.16);
+const sTap  = ()=>beep([660],0.05);
+
+$('#muteBtn').onclick = ()=>{
+  state.muted=!state.muted;
+  $('#muteBtn').textContent = state.muted?'🔇':'🔊';
+};
+
+/* ---------- star burst ---------- */
+function burst(x,y,emoji='⭐'){
+  const box=$('#burst');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    s.className='spark'; s.textContent=Math.random()<.3?'✨':emoji;
+    s.style.left=x+'px'; s.style.top=y+'px';
+    const ang=Math.random()*Math.PI*2, dist=60+Math.random()*120;
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist-40)+'px');
+    s.style.setProperty('--rot',(Math.random()*360-180)+'deg');
+    box.appendChild(s);
+    setTimeout(()=>s.remove(),950);
+  }
+}
+
+/* ---------- fraction markup ---------- */
+function fracHTML(n,d,cls='big'){
+  return `<span class="frac ${cls}"><span class="n">${n}</span><span class="bar"></span><span class="d">${d}</span></span>`;
+}
+
+/* ---------- progress pips ---------- */
+function drawProgress(){
+  const p=$('#progress'); p.innerHTML='';
+  if(ROUNDS>10){
+    p.classList.add('counter');
+    const cur=Math.min(state.round+1,ROUNDS);
+    p.innerHTML=`<span class="cnum">${cur}</span><span class="ctot">/ ${ROUNDS}</span>
+      <span class="cbar"><i style="width:${(state.round/ROUNDS*100).toFixed(0)}%"></i></span>`;
+    return;
+  }
+  p.classList.remove('counter');
+  for(let i=0;i<ROUNDS;i++){
+    const d=document.createElement('div'); d.className='pip';
+    if(i<state.round) d.classList.add('done');
+    else if(i===state.round) d.classList.add('now');
+    p.appendChild(d);
+  }
+}
+
+/* ===================== game flow ===================== */
+const GAMES={};
+function startGame(key){
+  state.game=key; state.round=0; state.correct=0;
+  show('screen-game');
+  $('#gameTitle').textContent = GAMES[key].title;
+  nextRound();
+}
+function nextRound(){
+  state.answered=false;
+  $('#feedback').textContent=''; $('#feedback').className='feedback';
+  $('#hint').textContent='';
+  drawProgress();
+  GAMES[state.game].build();
+}
+function afterAnswer(isRight, where){
+  state.answered=true;
+  if(isRight){
+    state.correct++; addStars(1);
+    $('#feedback').textContent = pick(['정답이야! 🎉','멋져! ⭐','딱 맞았어! 👍','대단해! 🌟']);
+    $('#feedback').className='feedback good';
+    sGood();
+    if(where) burst(where.x,where.y);
+  }else{
+    $('#feedback').textContent = pick(['아쉬워, 다시 보자 👀','괜찮아! 한 번 더 보자 💪','조금만 더! 🙂']);
+    $('#feedback').className='feedback bad';
+    sBad();
+  }
+  showNextButton();
+}
+function showNextButton(){
+  const last = state.round>=ROUNDS-1;
+  $('#actions').innerHTML =
+    `<button class="btn primary" id="nextBtn">${last?'결과 보기 🏁':'다음 →'}</button>`;
+  $('#nextBtn').onclick=()=>{
+    state.round++;
+    if(state.round>=ROUNDS) finishGame();
+    else nextRound();
+  };
+}
+function finishGame(){
+  show('screen-result');
+  const c=state.correct;
+  let gain=c; let title, txt, sline;
+  const greatLine=Math.ceil(ROUNDS*0.6);
+  if(c===ROUNDS){ gain+=3; title='완벽해! 🏆'; txt=`${ROUNDS}문제 모두 맞혔어요! 보너스 별 +3`; }
+  else if(c>=greatLine){ title='잘했어요! 🎉'; txt=`${ROUNDS}문제 중 ${c}개 정답!`; }
+  else { title='좋은 도전이야! 💪'; txt=`${ROUNDS}문제 중 ${c}개 정답. 다시 하면 더 잘할 수 있어!`; }
+  const filled='⭐'.repeat(Math.max(1,Math.round(c/ROUNDS*5)));
+  const empty='☆'.repeat(5-filled.length);
+  $('#resStars').textContent=filled+empty;
+  $('#resTitle').textContent=title;
+  $('#resText').textContent=txt;
+  $('#resGain').textContent=gain;
+  addStars(gain - state.correct); // correct already added per-round; add only bonus
+  if(c>=greatLine) sWin(); else sGood();
+  // celebratory burst
+  if(c>=greatLine){ for(let i=0;i<3;i++) setTimeout(()=>burst(innerWidth/2+rnd(-80,80),200), i*150); }
+  $('#againBtn').onclick=()=>startGame(state.game);
+  $('#menuBtn').onclick=()=>show('screen-menu');
+}
+const pick=a=>a[rnd(0,a.length-1)];
+
+/* ===================== shape renderers ===================== */
+function pieSVG(n, fillSet, color, interactive, onToggle){
+  const size=200, c=size/2, r=size/2-6;
+  let paths='';
+  if(n===1){
+    const f=fillSet.has(0);
+    paths=`<circle cx="${c}" cy="${c}" r="${r}" fill="${f?color:'var(--empty)'}" stroke="#fff" stroke-width="4" data-i="0" class="seg"/>`;
+  }else{
+    for(let i=0;i<n;i++){
+      const a0=(-90+i*360/n)*Math.PI/180, a1=(-90+(i+1)*360/n)*Math.PI/180;
+      const x0=c+r*Math.cos(a0), y0=c+r*Math.sin(a0);
+      const x1=c+r*Math.cos(a1), y1=c+r*Math.sin(a1);
+      const f=fillSet.has(i);
+      paths+=`<path d="M${c} ${c} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z"
+        fill="${f?color:'var(--empty)'}" stroke="#fff" stroke-width="4" data-i="${i}" class="seg"/>`;
+    }
+  }
+  const svg=`<svg viewBox="0 0 ${size} ${size}" width="200" height="200">${paths}</svg>`;
+  return wrapInteractive(svg, interactive, onToggle);
+}
+function barSVG(n, fillSet, color, interactive, onToggle){
+  const W=420, H=66, gap=4, w=(W-gap*(n-1))/n;
+  let segs='';
+  for(let i=0;i<n;i++){
+    const x=i*(w+gap), f=fillSet.has(i);
+    segs+=`<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}" rx="10"
+      fill="${f?color:'var(--empty)'}" stroke="#fff" stroke-width="3" data-i="${i}" class="seg"/>`;
+  }
+  const svg=`<svg class="barbox" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${segs}</svg>`;
+  return wrapInteractive(svg, interactive, onToggle);
+}
+function wrapInteractive(svgStr, interactive, onToggle){
+  const div=document.createElement('div');
+  div.innerHTML=svgStr;
+  if(interactive){
+    div.querySelectorAll('.seg').forEach(el=>{
+      el.style.cursor='pointer';
+      el.onclick=()=>{ sTap(); onToggle(parseInt(el.dataset.i)); };
+    });
+  }
+  return div;
+}
+
+/* ===================== GAME 1: FILL ===================== */
+GAMES.fill={
+  title:'🎠 회전무대 · 분수 칠하기',
+  build(){
+    const t = tier();
+    const d = t===0 ? rnd(2,4) : t===1 ? rnd(3,6) : rnd(4,8);
+    const num = rnd(1,d-1);
+    const useBar = Math.random()<0.5;
+    const filled = new Set();
+    this.target = num; this.den = d; this.filled=filled;
+
+    $('#question').innerHTML = `이만큼 칠해 봐요 &nbsp; ${fracHTML(num,d,'mid')}`;
+    const stage=$('#stage'); stage.innerHTML='';
+    const note=document.createElement('p');
+    note.style.cssText='text-align:center;color:var(--ink-soft);font-size:13px;margin:0 0 4px';
+    note.textContent = useBar?'칸을 눌러서 색칠하기':'조각을 눌러서 색칠하기';
+    stage.appendChild(note);
+
+    const render=()=>{
+      const old=stage.querySelector('.shape-wrap'); if(old) old.remove();
+      const wrap=document.createElement('div'); wrap.className='shape-wrap';
+      const node=(useBar?barSVG:pieSVG)(d, filled, 'var(--coral)', true, (i)=>{
+        if(state.answered) return;
+        filled.has(i)?filled.delete(i):filled.add(i);
+        render();
+        $('#checkBtn').disabled = filled.size===0;
+      });
+      wrap.appendChild(node); stage.appendChild(wrap);
+    };
+    render();
+
+    $('#actions').innerHTML=`<button class="btn coral" id="checkBtn" disabled>확인하기 ✓</button>`;
+    $('#checkBtn').onclick=(e)=>{
+      const right = filled.size===num;
+      if(!right){ // reveal the correct amount
+        const set=new Set(); for(let i=0;i<num;i++) set.add(i);
+        const old=stage.querySelector('.shape-wrap'); if(old) old.remove();
+        const wrap=document.createElement('div'); wrap.className='shape-wrap';
+        wrap.appendChild((useBar?barSVG:pieSVG)(d,set,'var(--coral)',false));
+        stage.appendChild(wrap);
+        $('#hint').innerHTML=`${fracHTML(num,d,'mid')} 는 칸 ${num}개를 칠해야 해요.`;
+      }
+      const rect=e.target.getBoundingClientRect();
+      afterAnswer(right, {x:rect.left+rect.width/2, y:rect.top});
+    };
+  }
+};
+
+/* ===================== GAME 2: COMPARE ===================== */
+GAMES.compare={
+  title:'⚖️ 시소 · 누가 더 클까',
+  build(){
+    let a,b;
+    do{
+      const cap = tier()===0?5:tier()===1?8:12;
+      const d1=rnd(2,cap), d2=rnd(2,cap);
+      a={n:rnd(1,d1-1), d:d1}; b={n:rnd(1,d2-1), d:d2};
+    }while(a.n/a.d===b.n/b.d || Math.abs(a.n/a.d-b.n/b.d)<0.06);
+    this.a=a; this.b=b;
+
+    $('#question').innerHTML='더 <b>큰</b> 분수를 골라요';
+    const stage=$('#stage');
+    stage.innerHTML=`
+      <div class="vs">
+        <button class="choice" data-side="a">${fracHTML(a.n,a.d,'big')}</button>
+        <span class="versus">vs</span>
+        <button class="choice" data-side="b">${fracHTML(b.n,b.d,'big')}</button>
+      </div>`;
+    $('#actions').innerHTML='';
+
+    const aVal=a.n/a.d, bVal=b.n/b.d;
+    const choices=stage.querySelectorAll('.choice');
+    choices.forEach(ch=>{
+      ch.onclick=(e)=>{
+        if(state.answered) return;
+        const side=ch.dataset.side;
+        const right = (side==='a'&&aVal>bVal)||(side==='b'&&bVal>aVal);
+        // mark
+        choices.forEach(c=>{
+          const v=c.dataset.side==='a'?aVal:bVal;
+          const winner=(c.dataset.side==='a'&&aVal>bVal)||(c.dataset.side==='b'&&bVal>aVal);
+          c.classList.add(winner?'good':'bad');
+          // reveal bars under each
+          const bar=document.createElement('div'); bar.className='revealbar';
+          const fill=document.createElement('i');
+          fill.style.background = winner?'var(--lime)':'var(--grape)';
+          c.appendChild(bar); bar.appendChild(fill);
+          requestAnimationFrame(()=>{ fill.style.width=(v*100).toFixed(1)+'%'; });
+        });
+        const rect=ch.getBoundingClientRect();
+        afterAnswer(right,{x:rect.left+rect.width/2,y:rect.top});
+        if(!right) $('#hint').textContent='막대가 더 길게 찬 쪽이 더 큰 분수예요.';
+      };
+    });
+  }
+};
+
+/* ===================== GAME 3: NUMBER LINE ===================== */
+GAMES.line={
+  title:'🪜 구름사다리 · 수직선 놓기',
+  build(){
+    const t = tier();
+    const d = t===0?rnd(2,4):t===1?rnd(3,6):rnd(4,8);
+    let n=rnd(1,d-1);
+    this.n=n; this.d=d; this.val=n/d; this.placed=null;
+
+    $('#question').innerHTML=`${fracHTML(n,d,'mid')} 는 어디쯤일까? 수직선을 눌러요`;
+    const stage=$('#stage'); stage.innerHTML='';
+    const W=480,H=132, padX=40, y=64, x0=padX, x1=W-padX, span=x1-x0;
+    const tol = t===0?0.07:t===1?0.055:0.045;
+    this.tol=tol;
+
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('width','100%');
+    svg.setAttribute('class','linebox'); svg.style.maxWidth='480px'; svg.style.display='block'; svg.style.margin='0 auto';
+
+    const valToX=v=>x0+span*v;
+    function lbl(v,text){
+      return `<line x1="${valToX(v)}" y1="${y-12}" x2="${valToX(v)}" y2="${y+12}" stroke="var(--ink-soft)" stroke-width="3"/>
+              <text x="${valToX(v)}" y="${y+38}" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="var(--ink-soft)">${text}</text>`;
+    }
+    function lblFrac(v,n,d){
+      const cx=valToX(v), fs=16, hw=fs*0.5;
+      return `<line x1="${cx}" y1="${y-12}" x2="${cx}" y2="${y+12}" stroke="var(--ink-soft)" stroke-width="3"/>
+              <text x="${cx}" y="${y+27}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${fs}" fill="var(--ink-soft)">${n}</text>
+              <line x1="${cx-hw}" y1="${y+31}" x2="${cx+hw}" y2="${y+31}" stroke="var(--ink-soft)" stroke-width="2"/>
+              <text x="${cx}" y="${y+48}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${fs}" fill="var(--ink-soft)">${d}</text>`;
+    }
+    svg.innerHTML=`
+      <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--empty-line)" stroke-width="6" stroke-linecap="round"/>
+      ${lbl(0,'0')} ${lblFrac(0.5,1,2)} ${lbl(1,'1')}
+      <g id="marker" style="display:none">
+        <circle cx="0" cy="${y}" r="13" fill="var(--sky)" stroke="#fff" stroke-width="4"/>
+      </g>
+      <g id="answer" style="display:none">
+        <circle cx="0" cy="${y}" r="9" fill="var(--lime)" stroke="#fff" stroke-width="3"/>
+        <text x="0" y="${y-22}" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="var(--lime-d)">정답</text>
+      </g>`;
+    stage.appendChild(svg);
+
+    const marker=svg.querySelector('#marker');
+    const place=(clientX)=>{
+      if(state.answered) return;
+      const r=svg.getBoundingClientRect();
+      const px=(clientX-r.left)/r.width*W;
+      let v=(px-x0)/span; v=Math.max(0,Math.min(1,v));
+      this.placed=v;
+      marker.style.display='';
+      marker.querySelector('circle').setAttribute('cx',valToX(v));
+      $('#checkBtn').disabled=false;
+      sTap();
+    };
+    svg.addEventListener('click',e=>place(e.clientX));
+    svg.addEventListener('touchstart',e=>{e.preventDefault();place(e.touches[0].clientX);},{passive:false});
+
+    $('#actions').innerHTML=`<button class="btn primary" id="checkBtn" disabled>여기 놓기 ✓</button>`;
+    $('#checkBtn').onclick=(e)=>{
+      const diff=Math.abs(this.placed-this.val);
+      const right=diff<=this.tol;
+      // show correct answer marker
+      const ans=svg.querySelector('#answer'); ans.style.display='';
+      ans.querySelector('circle').setAttribute('cx',valToX(this.val));
+      ans.querySelector('text').setAttribute('x',valToX(this.val));
+      if(!right){
+        $('#hint').innerHTML=`${fracHTML(n,d,'mid')} 의 자리는 초록 점이에요. 0과 1 사이를 ${d}칸으로 나눈 ${n}번째!`;
+      }
+      const rect=e.target.getBoundingClientRect();
+      afterAnswer(right,{x:rect.left+rect.width/2,y:rect.top});
+    };
+  }
+};
+
+/* ===================== GAME 4: BENCHMARK ===================== */
+GAMES.bench={
+  title:'🛝 미끄럼틀 · 어디에 가까울까',
+  build(){
+    let n,d,val,nearest,gap;
+    do{
+      const cap = tier()===0?6:tier()===1?9:12;
+      d=rnd(3,cap); n=rnd(1,d-1); val=n/d;
+      const ds=[Math.abs(val-0),Math.abs(val-0.5),Math.abs(val-1)];
+      const min=Math.min(...ds); nearest=ds.indexOf(min);
+      const sorted=[...ds].sort((a,b)=>a-b); gap=sorted[1]-sorted[0];
+    }while(gap<0.09); // keep it unambiguous
+    this.nearest=nearest;
+
+    $('#question').innerHTML=`${fracHTML(n,d,'mid')} 는 어디에 가장 가까울까?`;
+    const stage=$('#stage');
+    // small reference bar
+    stage.innerHTML=`
+      <div class="shape-wrap"><div id="refbar"></div></div>
+      <div class="bench">
+        <button class="bbtn" data-k="0">0<small>아주 작아요</small></button>
+        <button class="bbtn" data-k="1">${fracHTML(1,2,'mid')}<small>반쯤이에요</small></button>
+        <button class="bbtn" data-k="2">1<small>거의 다 찼어요</small></button>
+      </div>`;
+    // reference filled bar showing the fraction
+    const fillSet=new Set(); for(let i=0;i<n;i++) fillSet.add(i);
+    $('#refbar').appendChild(barSVG(d, fillSet, 'var(--peach)', false));
+    $('#actions').innerHTML='';
+
+    const btns=stage.querySelectorAll('.bbtn');
+    btns.forEach(b=>{
+      b.onclick=(e)=>{
+        if(state.answered) return;
+        const k=parseInt(b.dataset.k);
+        const right=k===this.nearest;
+        btns.forEach(x=>{ if(parseInt(x.dataset.k)===this.nearest) x.classList.add('good'); });
+        if(!right) b.classList.add('bad');
+        const names=['0', fracHTML(1,2,'sm')+' (반)', '1'];
+        if(!right) $('#hint').innerHTML=`막대가 찬 정도를 보면 ${names[this.nearest]}에 가장 가까워요.`;
+        const rect=b.getBoundingClientRect();
+        afterAnswer(right,{x:rect.left+rect.width/2,y:rect.top});
+      };
+    });
+  }
+};
+
+/* ===================== GAME 5: SWING (equivalent fractions) ===================== */
+function drawSwing(host, baseVal, rightVal){
+  const W=460,H=210, beamY=20, lpx=160, rpx=300, highY=58, lowY=168;
+  const sY=v=>lowY - v*(lowY-highY);
+  const lY=sY(baseVal), neutral=(highY+lowY)/2;
+  const rY = rightVal==null? neutral : sY(rightVal);
+  const seat=(px,sy,fill,cls)=>`
+    <line x1="${px-12}" y1="${beamY+6}" x2="${px-12}" y2="${sy}" stroke="#8C5A2B" stroke-width="3"/>
+    <line x1="${px+12}" y1="${beamY+6}" x2="${px+12}" y2="${sy}" stroke="#8C5A2B" stroke-width="3"/>
+    <rect class="${cls}" x="${px-19}" y="${sy}" width="38" height="9" rx="4" fill="${fill}"/>`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px;display:block;margin:0 auto">
+    <line x1="40" y1="188" x2="420" y2="188" stroke="#E6B96A" stroke-width="5" stroke-linecap="round"/>
+    <line x1="70" y1="24" x2="42" y2="186" stroke="#3F7CC0" stroke-width="6" stroke-linecap="round"/>
+    <line x1="70" y1="24" x2="98" y2="186" stroke="#3F7CC0" stroke-width="6" stroke-linecap="round"/>
+    <line x1="390" y1="24" x2="362" y2="186" stroke="#3F7CC0" stroke-width="6" stroke-linecap="round"/>
+    <line x1="390" y1="24" x2="418" y2="186" stroke="#3F7CC0" stroke-width="6" stroke-linecap="round"/>
+    <rect x="58" y="16" width="344" height="11" rx="5.5" fill="#C0392B"/>
+    <line x1="110" y1="${lY+4}" x2="350" y2="${lY+4}" stroke="var(--mint)" stroke-width="2" stroke-dasharray="7 6" opacity=".75"/>
+    <text x="${lpx}" y="${lY-9}" text-anchor="middle" font-family="Jua,sans-serif" font-size="13" fill="var(--mint-d)">기준</text>
+    ${seat(lpx,lY,'#FFD43B','seatL')}
+    ${seat(rpx,rY,'#FF922B','seatR')}
+  </svg>`;
+}
+GAMES.equiv={
+  title:'🛝 그네 · 같은 분수 찾기',
+  build(){
+    const t=tier();
+    const cap = t===0?4:t===1?6:8;
+    const kmax= t===0?3:t===1?4:5;
+    let base,N,D,opts;
+    while(true){
+      let b,a;
+      do{ b=rnd(2,cap); a=rnd(1,b-1); }while(gcd(a,b)!==1);
+      const k=rnd(2,kmax); D=b*k; N=a*k; base={n:a,d:b};
+      const cand=[];
+      [N-1,N+1,N-2,N+2,N+3].forEach(x=>{ if(x>=1&&x<=D-1&&x!==N&&cand.indexOf(x)<0) cand.push(x); });
+      if(cand.length<2) continue;
+      shuffle(cand);
+      opts=[{n:N,d:D,ok:true},{n:cand[0],d:D,ok:false},{n:cand[1],d:D,ok:false}];
+      shuffle(opts);
+      break;
+    }
+    this.baseVal=base.n/base.d;
+    $('#question').innerHTML=`왼쪽 그네와 <b>같은 높이</b>가 되는 분수는? &nbsp;${fracHTML(base.n,base.d,'mid')}`;
+    const stage=$('#stage'); stage.innerHTML='';
+    const swingHost=document.createElement('div'); stage.appendChild(swingHost);
+    drawSwing(swingHost, this.baseVal, null);
+    const optWrap=document.createElement('div'); optWrap.className='bench'; stage.appendChild(optWrap);
+    opts.forEach(o=>{
+      const btn=document.createElement('button'); btn.className='bbtn';
+      btn.innerHTML=fracHTML(o.n,o.d,'mid');
+      btn.onclick=(e)=>{
+        if(state.answered) return;
+        drawSwing(swingHost, this.baseVal, o.n/o.d);
+        if(o.ok) btn.classList.add('good');
+        else{ btn.classList.add('bad');
+          [...optWrap.children].forEach((c,i)=>{ if(opts[i].ok) c.classList.add('good'); });
+          $('#hint').innerHTML=`같은 크기의 분수는 분자·분모에 같은 수를 곱해요. ${fracHTML(base.n,base.d,'sm')} = ${fracHTML(N,D,'sm')}`;
+        }
+        const r=btn.getBoundingClientRect();
+        afterAnswer(o.ok,{x:r.left+r.width/2,y:r.top});
+      };
+      optWrap.appendChild(btn);
+    });
+    $('#actions').innerHTML='';
+  }
+};
+
+/* ===================== GAME 6: PULL-UP BAR (order fractions) ===================== */
+GAMES.over={
+  title:'🤸 철봉 · 순서대로 매달기',
+  build(){
+    const t=tier();
+    const count = t<2?3:4;
+    const cap   = t===0?5:t===1?8:10;
+    const minGap= t===0?0.12:t===1?0.09:0.06;
+    const fracs = genOrder(count,cap,minGap).map((f,i)=>({n:f.n,d:f.d,v:f.v,id:i}));
+    const sorted= [...fracs].sort((a,b)=>a.v-b.v);
+    this.placed=[];
+
+    $('#question').innerHTML='작은 분수부터 큰 분수까지 <b>순서대로</b> 철봉에 매달아요';
+    const stage=$('#stage');
+    stage.innerHTML=`
+      <div class="orderlbl"><span>← 작아요</span><span>커요 →</span></div>
+      <div class="rail"></div>
+      <div class="slots" id="slots"></div>
+      <div class="pool" id="pool"></div>
+      <div id="revealRow"></div>`;
+
+    const makeCard=(f)=>{ const b=document.createElement('button'); b.className='fcard';
+      b.innerHTML=fracHTML(f.n,f.d,'mid'); return b; };
+
+    const render=()=>{
+      const slots=$('#slots'); slots.innerHTML='';
+      for(let i=0;i<count;i++){
+        const slot=document.createElement('div'); slot.className='slot';
+        const f=this.placed[i];
+        if(f){
+          const card=makeCard(f); card.classList.add('hung');
+          card.onclick=()=>{ if(state.answered) return; sTap(); this.placed.splice(i,1); render(); };
+          slot.appendChild(card);
+        }else{
+          slot.classList.add('empty'); slot.innerHTML=`<span class="slotnum">${i+1}</span>`;
+        }
+        slots.appendChild(slot);
+      }
+      const pool=$('#pool'); pool.innerHTML='';
+      const used=new Set(this.placed.map(f=>f.id));
+      fracs.filter(f=>!used.has(f.id)).forEach(f=>{
+        const card=makeCard(f);
+        card.onclick=()=>{ if(state.answered||this.placed.length>=count) return; sTap(); this.placed.push(f); render(); };
+        pool.appendChild(card);
+      });
+      const ready=this.placed.length===count;
+      $('#actions').innerHTML=`<button class="btn coral" id="checkBtn" ${ready?'':'disabled'}>확인하기 ✓</button>`;
+      if(ready) $('#checkBtn').onclick=check;
+    };
+
+    const check=(e)=>{
+      let right=true;
+      for(let i=0;i<count;i++) if(this.placed[i].id!==sorted[i].id){ right=false; break; }
+      const slotEls=$('#slots').children;
+      for(let i=0;i<count;i++){
+        const card=slotEls[i].querySelector('.fcard'); if(!card) continue;
+        card.classList.add(this.placed[i].id===sorted[i].id?'good':'bad');
+      }
+      const rev=$('#revealRow');
+      rev.innerHTML='<div class="revtitle">정답 순서 (막대가 길수록 큰 분수)</div>';
+      const row=document.createElement('div'); row.className='revcards';
+      sorted.forEach(f=>{
+        const cell=document.createElement('div'); cell.className='revcell';
+        cell.innerHTML=fracHTML(f.n,f.d,'sm')+`<div class="revbar"><i style="width:${Math.max(4,f.v*100).toFixed(0)}%"></i></div>`;
+        row.appendChild(cell);
+      });
+      rev.appendChild(row);
+      if(!right) $('#hint').textContent='막대가 짧을수록 작은 분수예요. 작은 것부터 왼쪽에 매달아요.';
+      const r=$('#slots').getBoundingClientRect();
+      afterAnswer(right,{x:r.left+r.width/2,y:r.top});
+    };
+
+    render();
+  }
+};
+
+/* ===================== wire up ===================== */
+document.querySelectorAll('.gcard').forEach(c=>{
+  c.onclick=()=>{ sTap(); startGame(c.dataset.game); };
+});
+$('#backBtn').onclick=()=>show('screen-menu');
+
+</script>
+</body>
+</html>
